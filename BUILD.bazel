@@ -1,0 +1,22 @@
+package(default_visibility = ["//visibility:public"])
+
+filegroup(
+    name = "review_srcs",
+    srcs = [
+        "autogen.sh",
+        "configure.ac",
+        "Makefile.am",
+        "gen_cfg_schema.py",
+    ] + glob(
+        [
+            "common/**",
+            "m4/**",
+            "pyext/**",
+            "sonic-db-cli/**",
+        ],
+        exclude = [
+            "**/BUILD",
+            "**/BUILD.bazel",
+        ],
+    ),
+)

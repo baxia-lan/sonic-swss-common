@@ -1,5 +1,10 @@
 package(default_visibility = ["//visibility:public"])
 
+filegroup(
+    name = "review_srcs",
+    srcs = glob(["**"]),
+)
+
 cc_test(
     name = "status_code_util_test",
     srcs = ["status_code_util_test.cpp"],
