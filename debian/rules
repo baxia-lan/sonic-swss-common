@@ -49,6 +49,19 @@ override_dh_auto_build:
 	dh_auto_build
 	SWSS_COMMON_REPO=$(CURDIR) cargo build --release --all
 
+override_dh_install:
+	dh_install
+	mkdir -p debian/libswsscommon/usr/lib/$(DEB_HOST_MULTIARCH)
+	ln -sf libswsscommon.so.0.0.0 debian/libswsscommon/usr/lib/$(DEB_HOST_MULTIARCH)/libswsscommon.so.0
+	ln -sf libsonicdbcli.so.0.0.0 debian/libswsscommon/usr/lib/$(DEB_HOST_MULTIARCH)/libsonicdbcli.so.0
+	rm -f \
+		debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH)/libswsscommon.so \
+		debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH)/libswsscommon.so.0 \
+		debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH)/libswsscommon.la \
+		debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH)/libsonicdbcli.so \
+		debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH)/libsonicdbcli.so.0 \
+		debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH)/libsonicdbcli.la
+
 override_dh_auto_clean:
 	dh_auto_clean
 	cargo clean --release
