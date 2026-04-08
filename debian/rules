@@ -17,6 +17,7 @@ export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 #export DEB_LDFLAGS_MAINT_APPEND = -Wl,--as-needed
 
 DOPACKAGES = $(shell dh_listpackages)
+SWSSCOMMON_BUILD_JOBS ?= 4
 
 CONFIGURE_ARGS = --disable-static
 
@@ -46,8 +47,8 @@ override_dh_auto_configure:
 #	-DCMAKE_LIBRARY_PATH=$(DEB_HOST_MULTIARCH)
 
 override_dh_auto_build:
-	dh_auto_build
-	SWSS_COMMON_REPO=$(CURDIR) cargo build --release --all
+	dh_auto_build --max-parallel=$(SWSSCOMMON_BUILD_JOBS)
+	SWSS_COMMON_REPO=$(CURDIR) cargo build --release --all --jobs $(SWSSCOMMON_BUILD_JOBS)
 
 override_dh_install:
 	dh_install
