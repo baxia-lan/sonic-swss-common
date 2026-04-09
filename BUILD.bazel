@@ -1,0 +1,258 @@
+"""sonic-swss-common — Native Bazel build via local registry.
+
+Resolved from the root module as @sonic_swss_common//:swsscommon.
+All system headers come from the hermetic Bookworm sysroot assembled
+by @bookworm_sysroot during `bazel fetch`.
+
+Build (from root workspace):
+  bazel build @sonic_swss_common//:swsscommon
+  bazel build @sonic_swss_common//:sonic_db_cli
+  bazel build @sonic_swss_common//:libswsscommon_so
+"""
+
+package(default_visibility = ["//visibility:public"])
+
+# ── File exports (for deb packaging in root workspace) ─────────────────────────
+
+filegroup(
+    name = "all_srcs",
+    srcs = glob(
+        ["**/*"],
+        exclude = [
+            ".git/**",
+            "BUILD",
+            "BUILD.bazel",
+            "BUILD.bazel.deb",
+            "BUILD.bazel.native",
+            "BUILD.bazel.hermetic",
+            "WORKSPACE",
+            "MODULE.bazel",
+        ],
+    ),
+)
+
+# Path to libnl3 headers inside the hermetic sysroot.
+# Bazel 8 bzlmod canonical path: external/+_repo_rules+<repo_name>/...
+_SYSROOT_LIBNL3 = "external/+_repo_rules+bookworm_sysroot/usr/include/libnl3"
+
+_COMMON_COPTS = [
+    "-std=c++17",
+    "-fPIC",
+    "-isystem",
+    _SYSROOT_LIBNL3,
+]
+
+_COMMON_LINKOPTS = [
+    "-lhiredis",
+    "-lnl-3",
+    "-lnl-genl-3",
+    "-lnl-route-3",
+    "-lnl-nf-3",
+    "-lzmq",
+    "-lyang",
+    "-lboost_serialization",
+    "-luuid",
+    "-lpthread",
+]
+
+# ── Headers ──────────────────────────────────────────────────────────────────
+
+_LIB_HDRS = [
+    "common/armhelper.h",
+    "common/asyncdbupdater.h",
+    "common/binaryserializer.h",
+    "common/boolean.h",
+    "common/concurrentmap.h",
+    "common/configdb.h",
+    "common/consumerstatetable.h",
+    "common/consumertable.h",
+    "common/consumertablebase.h",
+    "common/converter.h",
+    "common/countertable.h",
+    "common/dbconnector.h",
+    "common/dbinterface.h",
+    "common/decoratorsubscriberstatetable.h",
+    "common/decoratortable.h",
+    "common/defaultvalueprovider.h",
+    "common/events.h",
+    "common/events_common.h",
+    "common/events_pi.h",
+    "common/events_service.h",
+    "common/events_wrap.h",
+    "common/exec.h",
+    "common/ipaddress.h",
+    "common/ipaddresses.h",
+    "common/ipprefix.h",
+    "common/json.h",
+    "common/linkcache.h",
+    "common/logger.h",
+    "common/loglevel.h",
+    "common/luatable.h",
+    "common/macaddress.h",
+    "common/netdispatcher.h",
+    "common/netlink.h",
+    "common/netmsg.h",
+    "common/nfnetlink.h",
+    "common/notificationconsumer.h",
+    "common/notificationproducer.h",
+    "common/portmap.h",
+    "common/producerstatetable.h",
+    "common/producertable.h",
+    "common/profileprovider.h",
+    "common/pubsub.h",
+    "common/redis_table_waiter.h",
+    "common/redisapi.h",
+    "common/redisclient.h",
+    "common/rediscommand.h",
+    "common/redispipeline.h",
+    "common/redisreply.h",
+    "common/redisselect.h",
+    "common/redistran.h",
+    "common/redisutility.h",
+    "common/restart_waiter.h",
+    "common/saiaclschema.h",
+    "common/sal.h",
+    "common/schema.h",
+    "common/select.h",
+    "common/selectable.h",
+    "common/selectableevent.h",
+    "common/selectabletimer.h",
+    "common/sonicv2connector.h",
+    "common/status_code_util.h",
+    "common/stringutility.h",
+    "common/subscriberstatetable.h",
+    "common/table.h",
+    "common/timestamp.h",
+    "common/tokenize.h",
+    "common/warm_restart.h",
+    "common/zmqclient.h",
+    "common/zmqconsumerstatetable.h",
+    "common/zmqproducerstatetable.h",
+    "common/zmqserver.h",
+]
+
+# ── Library sources (matches common/Makefile.am libswsscommon_la_SOURCES) ────
+# loglevel.cpp and loglevel_util.cpp are excluded: they belong to the
+# swssloglevel binary, not the library.
+
+_LIB_SRCS = [
+    "common/asyncdbupdater.cpp",
+    "common/configdb.cpp",
+    "common/consumerstatetable.cpp",
+    "common/consumertable.cpp",
+    "common/consumertablebase.cpp",
+    "common/countertable.cpp",
+    "common/dbconnector.cpp",
+    "common/dbinterface.cpp",
+    "common/decoratorsubscriberstatetable.cpp",
+    "common/decoratortable.cpp",
+    "common/defaultvalueprovider.cpp",
+    "common/events.cpp",
+    "common/events_common.cpp",
+    "common/events_service.cpp",
+    "common/exec.cpp",
+    "common/ipaddress.cpp",
+    "common/ipaddresses.cpp",
+    "common/ipprefix.cpp",
+    "common/json.cpp",
+    "common/linkcache.cpp",
+    "common/logger.cpp",
+    "common/luatable.cpp",
+    "common/macaddress.cpp",
+    "common/netdispatcher.cpp",
+    "common/netlink.cpp",
+    "common/nfnetlink.cpp",
+    "common/notificationconsumer.cpp",
+    "common/notificationproducer.cpp",
+    "common/portmap.cpp",
+    "common/producerstatetable.cpp",
+    "common/producertable.cpp",
+    "common/profileprovider.cpp",
+    "common/pubsub.cpp",
+    "common/redis_table_waiter.cpp",
+    "common/rediscommand.cpp",
+    "common/redisreply.cpp",
+    "common/redisselect.cpp",
+    "common/redistran.cpp",
+    "common/redisutility.cpp",
+    "common/restart_waiter.cpp",
+    "common/saiaclschema.cpp",
+    "common/select.cpp",
+    "common/selectableevent.cpp",
+    "common/selectabletimer.cpp",
+    "common/sonicv2connector.cpp",
+    "common/subscriberstatetable.cpp",
+    "common/table.cpp",
+    "common/timestamp.cpp",
+    "common/tokenize.cpp",
+    "common/warm_restart.cpp",
+    "common/zmqclient.cpp",
+    "common/zmqconsumerstatetable.cpp",
+    "common/zmqproducerstatetable.cpp",
+    "common/zmqserver.cpp",
+]
+
+# ── Core library ─────────────────────────────────────────────────────────────
+
+cc_library(
+    name = "swsscommon",
+    srcs = _LIB_SRCS,
+    hdrs = _LIB_HDRS + ["config.h"],
+    copts = _COMMON_COPTS,
+    defines = ["HAVE_CONFIG_H"],
+    includes = [
+        ".",
+        "common",
+    ],
+    linkopts = _COMMON_LINKOPTS,
+)
+
+# ── sonic-db-cli binary ──────────────────────────────────────────────────────
+
+cc_binary(
+    name = "sonic_db_cli",
+    srcs = [
+        "sonic-db-cli/main.cpp",
+        "sonic-db-cli/sonic-db-cli.cpp",
+        "sonic-db-cli/sonic-db-cli.h",
+    ],
+    copts = ["-std=c++17"],
+    deps = [":swsscommon"],
+)
+
+# ── swssloglevel binary ─────────────────────────────────────────────────────
+
+cc_binary(
+    name = "swssloglevel",
+    srcs = [
+        "common/loglevel.cpp",
+        "common/loglevel_util.cpp",
+    ],
+    copts = ["-std=c++17"],
+    deps = [":swsscommon"],
+)
+
+# ── Shared library (.so) for runtime linking and Python bindings ─────────────
+
+cc_binary(
+    name = "libswsscommon_so",
+    srcs = _LIB_SRCS + _LIB_HDRS + ["config.h"],
+    copts = _COMMON_COPTS,
+    defines = ["HAVE_CONFIG_H"],
+    includes = [
+        ".",
+        "common",
+    ],
+    linkopts = _COMMON_LINKOPTS,
+    linkshared = True,
+)
+
+# ── Re-export headers under swss/ prefix (for downstream consumers) ─────────
+
+cc_library(
+    name = "libswsscommon",
+    hdrs = _LIB_HDRS,
+    include_prefix = "swss",
+    strip_include_prefix = "common",
+    deps = [":swsscommon"],
+)
