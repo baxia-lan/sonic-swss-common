@@ -1,6 +1,44 @@
 package(default_visibility = ["//visibility:public"])
 
 filegroup(
+    name = "package_srcs",
+    srcs = [
+        "Cargo.toml",
+        "Makefile.am",
+        "Makefile.in",
+        "aclocal.m4",
+        "autogen.sh",
+        "configure",
+        "configure.ac",
+        "config.h.in",
+        "gen_cfg_schema.py",
+        "package.cfg",
+        "//src/sonic-swss-common/tests:package_srcs",
+    ] + glob(
+        [
+            "common/**",
+            "config/**",
+            "crates/**",
+            "debian/**",
+            "m4/**",
+            "pyext/**",
+            "sonic-db-cli/**",
+        ],
+        exclude = [
+            "**/BUILD",
+            "**/BUILD.bazel",
+            "**/__pycache__/**",
+            "**/*.pyc",
+        ],
+    ),
+)
+
+alias(
+    name = "libswsscommon",
+    actual = "//packages/deb/libswsscommon:deb",
+)
+
+filegroup(
     name = "review_srcs",
     srcs = [
         "autogen.sh",

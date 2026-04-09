@@ -1,6 +1,17 @@
 package(default_visibility = ["//visibility:public"])
 
 filegroup(
+    name = "package_srcs",
+    srcs = glob(
+        ["**"],
+        exclude = [
+            "**/BUILD",
+            "**/BUILD.bazel",
+        ],
+    ),
+)
+
+filegroup(
     name = "review_srcs",
     srcs = glob(["**"]),
 )

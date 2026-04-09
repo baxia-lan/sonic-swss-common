@@ -36,6 +36,8 @@ else
 CONFIGURE_ARGS += --enable-yangmodules
 endif
 
+CONFIGURE_ARGS += --disable-tests
+
 # main packaging script
 %:
 	dh $@
@@ -48,7 +50,6 @@ override_dh_auto_configure:
 
 override_dh_auto_build:
 	dh_auto_build --max-parallel=$(SWSSCOMMON_BUILD_JOBS)
-	SWSS_COMMON_REPO=$(CURDIR) cargo build --release --all --jobs $(SWSSCOMMON_BUILD_JOBS)
 
 override_dh_install:
 	dh_install
@@ -65,4 +66,3 @@ override_dh_install:
 
 override_dh_auto_clean:
 	dh_auto_clean
-	cargo clean --release

@@ -18,7 +18,9 @@ CLEANFILES =
 include common/Makefile.am
 include pyext/Makefile.am
 include sonic-db-cli/Makefile.am
+if TESTS
 include tests/Makefile.am
+endif
 
 
 ACLOCAL_AMFLAGS = -I m4

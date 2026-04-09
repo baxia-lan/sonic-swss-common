@@ -44,9 +44,17 @@ AC_ARG_ENABLE(yangmodules,
 	no)  yangmodules=false ;;
 	*) AC_MSG_ERROR(bad value ${enableval} for --enable-yangmodules) ;;
 esac],[yangmodules=true])
+AC_ARG_ENABLE(tests,
+[  --enable-tests       Build unit tests],
+[case "${enableval}" in
+	yes) tests=true ;;
+	no) tests=false ;;
+	*) AC_MSG_ERROR(bad value ${enableval} for --enable-tests) ;;
+esac],[tests=true])
 AM_CONDITIONAL(DEBUG, test x$debug = xtrue)
 AM_CONDITIONAL(PYTHON2, test x$python2 = xtrue)
 AM_CONDITIONAL(YANGMODS, test x$yangmodules = xtrue)
+AM_CONDITIONAL(TESTS, test x$tests = xtrue)
 if test x$CONFIGURED_ARCH = xarmhf && test x$CROSS_BUILD_ENVIRON = xy; then
 	AM_CONDITIONAL(ARCH64, false)
 else
