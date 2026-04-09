@@ -256,3 +256,26 @@ cc_library(
     strip_include_prefix = "common",
     deps = [":swsscommon"],
 )
+
+# ── Deb packaging (for Docker images) ─────────────────────────────────────────
+load("//rules/bazel/deb:deb.bzl", "deb_package_set")
+
+deb_package_set(
+    name = "swss_common_debs",
+    srcs = glob(["**/*"], exclude = [".git/**", "BUILD.bazel", "BUILD.bazel.hermetic", "MODULE.bazel"]),
+    build_deps = ["//src/libnl3:libnl3_dev"],
+    debian_dir = "debian",
+    declared_outputs = [
+        "libswsscommon_1.0.0_$(ARCH).deb",
+        "libswsscommon-dev_1.0.0_$(ARCH).deb",
+        "python3-swsscommon_1.0.0_$(ARCH).deb",
+        "sonic-db-cli_1.0.0_$(ARCH).deb",
+    ],
+    version = "1.0.0",
+    visibility = ["//visibility:public"],
+)
+
+alias(name = "swss_common", actual = ":swss_common_debs", visibility = ["//visibility:public"])
+alias(name = "swss_common_dev", actual = ":swss_common_debs", visibility = ["//visibility:public"])
+alias(name = "python3_swsscommon", actual = ":swss_common_debs", visibility = ["//visibility:public"])
+alias(name = "sonic_db_cli_deb", actual = ":swss_common_debs", visibility = ["//visibility:public"])
